@@ -153,3 +153,16 @@ The unsanitized originals were copied first to `~/trim-logs/day2-originals/` (ou
 
 The username never appeared on its own, only inside the home path, so the USER rule made 0 replacements.
 The `.out.txt` files of the successful runs and the `.pid` files were checked as well and contain no private string.
+
+## Renames and additions, 2026-11-30 (after the Day 2–3 commit)
+
+- `scripts/run_gist_hnsw_exact.sh` was copied in from my local scripts. I searched it (ignoring case) for the home path, the host name and the user names. Nothing matched, so I made no replacements. The script uses `$HOME`.
+- The plain IVFPQ k_factor sweep (run 3c) was renamed from the `_kfsweep2` tag to `_kfsweep`. The file contents did not change:
+  - `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_kfsweep2.csv` → `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_kfsweep.csv`
+  - `logs/gist_ivfpq_plain_kfsweep2_20261130-224808.{cmd,env,out,time}.txt` → `logs/gist_ivfpq_plain_kfsweep_20261130-224808.{cmd,env,out,time}.txt`
+  - The table above lists these log files under their old `kfsweep2` names.
+  - Inside the logs, the old name is still recorded: `.cmd.txt`, `.time.txt` and the last line of `.out.txt` still give the output path as `..._kfsweep2.csv`. I did not edit these records.
+- Before that rename, an earlier run (run 3b, an unplanned repeat of run 3 with k_factor 10) already used the `_kfsweep` tag. I renamed it to `_run3b` so the sweep would not overwrite it. It is not part of the package:
+  - `..._KNN_k10_kfsweep.csv` → `..._KNN_k10_run3b.csv`
+  - `logs/gist_ivfpq_plain_kfsweep_20261130-224704.*` → `logs/gist_ivfpq_plain_run3b_20261130-224704.*`
+  - The table above lists these log files under their old `kfsweep` names, with the 224704 timestamp.
