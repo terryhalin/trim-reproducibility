@@ -104,3 +104,52 @@ Case-insensitive grep over the whole copy (README and this report included) for 
 8. **Smoke-test timing files** (`smoke/tmp/index/*.build.seconds.txt`) were kept because they are small text results, even though they sit in the index folder.
 9. **The public `run.log` was re-copied from the original after the 15:48:12 entry was added,** so it now ends with that entry. The new line holds no home path, hostname, username, email or IP, so the counts did not change (run.log still 10, total still 35). It mentions `~/trim-logs/…` as prose and `$HOME` as text describing the rule. The CLAUDE.md entry at 15:41:20 is also in the copy.
 10. **Day 2 / synthetic statement.** README.md "Read this first" says plainly that Day 2 results are not yet run and that the smoke test used synthetic data. The copied `status.md` and `DAY1.md` say the same in their own words. They were not reworded.
+
+## Day 2 addition (2026-11-29)
+
+- `logs/gist_thnsw_20261128-232644.env.txt`: 2 replacements: hostname → `HOST` 1 (line 2), home path → `$HOME` 1 (line 11), username → `USER` 0 (no other occurrence). Everything else unchanged. The unsanitized original is kept outside the package.
+
+## Day 2 and Day 3 run logs (2026-11-30, night run)
+
+Scope: the `.env.txt`, `.cmd.txt` and `.time.txt` files of every GIST run in `logs/` (Day 2: tHNSW, plain HNSW, tIVFPQ; Day 3: plain IVFPQ ×4 including one failed attempt, tHNSW repeat, tIVFPQ repeat). I also sanitized `gist_ivfpq_plain_20261130-224459.out.txt`. It is the failed run's output, and its Python traceback contained the home path; it was the only `.out.txt` with a private string.
+Rules, applied in this order by a Python script:
+1. the home-directory path → `$HOME` (all hits are inside commands, file paths or tool output)
+2. the hostname → `HOST`, case-insensitive
+3. the username → `USER`, only where it stands alone as a word (not inside a path)
+
+The unsanitized originals were copied first to `~/trim-logs/day2-originals/` (outside the package). No original was overwritten; `gist_thnsw_20261128-232644.env.txt` was already sanitized on 2026-11-29 and its original was already there.
+
+| File | Total | home → `$HOME` | hostname → `HOST` | user → `USER` |
+|---|---|---|---|---|
+| gist_hnsw_exact_20261129-001745.cmd.txt | 1 | 1 | 0 | 0 |
+| gist_hnsw_exact_20261129-001745.env.txt | 2 | 1 | 1 | 0 |
+| gist_hnsw_exact_20261129-001745.time.txt | 1 | 1 | 0 | 0 |
+| gist_ivfpq_plain_20261130-224459.cmd.txt | 1 | 1 | 0 | 0 |
+| gist_ivfpq_plain_20261130-224459.env.txt | 2 | 1 | 1 | 0 |
+| gist_ivfpq_plain_20261130-224459.time.txt | 1 | 1 | 0 | 0 |
+| gist_ivfpq_plain_20261130-224459.out.txt | 5 | 5 | 0 | 0 |
+| gist_ivfpq_plain_20261130-224538.cmd.txt | 1 | 1 | 0 | 0 |
+| gist_ivfpq_plain_20261130-224538.env.txt | 2 | 1 | 1 | 0 |
+| gist_ivfpq_plain_20261130-224538.time.txt | 1 | 1 | 0 | 0 |
+| gist_ivfpq_plain_kfsweep_20261130-224704.cmd.txt | 1 | 1 | 0 | 0 |
+| gist_ivfpq_plain_kfsweep_20261130-224704.env.txt | 2 | 1 | 1 | 0 |
+| gist_ivfpq_plain_kfsweep_20261130-224704.time.txt | 1 | 1 | 0 | 0 |
+| gist_ivfpq_plain_kfsweep2_20261130-224808.cmd.txt | 1 | 1 | 0 | 0 |
+| gist_ivfpq_plain_kfsweep2_20261130-224808.env.txt | 2 | 1 | 1 | 0 |
+| gist_ivfpq_plain_kfsweep2_20261130-224808.time.txt | 1 | 1 | 0 | 0 |
+| gist_thnsw_20261128-232644.cmd.txt | 1 | 1 | 0 | 0 |
+| gist_thnsw_20261128-232644.env.txt | 0 (done 2026-11-29) | | | |
+| gist_thnsw_20261128-232644.time.txt | 1 | 1 | 0 | 0 |
+| gist_thnsw_rep2_20261130-225245.cmd.txt | 1 | 1 | 0 | 0 |
+| gist_thnsw_rep2_20261130-225245.env.txt | 2 | 1 | 1 | 0 |
+| gist_thnsw_rep2_20261130-225245.time.txt | 1 | 1 | 0 | 0 |
+| gist_tivfpq_20261130-221443.cmd.txt | 1 | 1 | 0 | 0 |
+| gist_tivfpq_20261130-221443.env.txt | 2 | 1 | 1 | 0 |
+| gist_tivfpq_20261130-221443.time.txt | 1 | 1 | 0 | 0 |
+| gist_tivfpq_rep2_20261130-225344.cmd.txt | 1 | 1 | 0 | 0 |
+| gist_tivfpq_rep2_20261130-225344.env.txt | 2 | 1 | 1 | 0 |
+| gist_tivfpq_rep2_20261130-225344.time.txt | 1 | 1 | 0 | 0 |
+| **Total** | **39** | **31** | **8** | **0** |
+
+The username never appeared on its own, only inside the home path, so the USER rule made 0 replacements.
+The `.out.txt` files of the successful runs and the `.pid` files were checked as well and contain no private string.
