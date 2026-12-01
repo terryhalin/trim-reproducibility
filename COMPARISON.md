@@ -14,6 +14,23 @@ How to read the tables:
 
 **Paper curves:** the plotted points in Figures 7, 9, 14 and 16 are vector graphics. I could only extract their axis labels, not the values. Where the paper text gives no number, the paper value is "not extractable (unverified)".
 
+## Automatic γ at p = 1 (main setting in my report)
+
+γ derived with `scripts/gamma_p1.py` (README Step 7b): tHNSW **0.6045**, tIVFPQ **0.5564**. Two runs each: `results/QPSDCRecall_GIST_tHNSW_KNN_k10_autogamma.csv` and `…_autogamma_rep2.csv`; `results/QPSDCRecall_GIST_tIVFPQ_KNN_k10_autogamma.csv` and `…_autogamma_rep2.csv`. Recall and the distance counters are identical in both runs; only QPS changes. tIVFPQ QPS differs by 11–13% between the two runs, so I give it as a range.
+
+| setting | paper value | my value (automatic γ) | claim holds |
+|---|---|---|---|
+| tHNSW QPS at recall ≥ 0.99 | not extractable from Fig. 7 (p. 17) | 432.4 / 428.1 (ef 50, recall 0.9907, CSV line 4) | — |
+| tHNSW vs plain HNSW at recall ≥ 0.99 | +91% (p. 17) | faster than my baseline (127.8, `results/QPSDCRecall_GIST_HNSW_exact_KNN_k10.csv` line 12) in both runs; size **unverified** (Deviation 1) | faster: yes; size: unverified |
+| tHNSW pruning ratio | GIST value not extractable | 0.895 (ef 10) to 0.928; 0.913 at ef 50 | — |
+| tHNSW exact distances per query | not extractable | 1304.1 at ef 50 (vs 1033.6 with fixed γ at ef 800) | — |
+| tIVFPQ QPS at recall ≥ 0.95 / ≥ 0.99 | not extractable | 100.5–112.2 / 71.1–81.3 (CSV lines 6–7 / 9–10) | — |
+| tIVFPQ vs plain IVFPQ at recall ≥ 0.95 | +9% (p. 18) | slower: 100.5–112.2 vs 367.5 (`…_kfsweep.csv`, k_factor 100, nprobe 200) | **no** in my runs |
+| tIVFPQ pruning ratio | GIST value not extractable | 0.525 (nprobe 40) to 0.886; 0.717 at nprobe 150 | — |
+| tIVFPQ exact distances per query | not extractable | 13651.4 at nprobe 150, 2.1× the fixed-γ run (6494.6); 18136.3 at nprobe 300 (recall 0.99), 2.25× the fixed-γ run at nprobe 500 (8067.8) | — |
+
+The sections below use the README's fixed γ (0.67 / 0.62) and are my second set of results.
+
 ## tHNSW — GIST-960, k=10 (`results/QPSDCRecall_GIST_tHNSW_KNN_k10.csv`)
 
 | setting | paper value | my value | difference | claim holds |
@@ -55,7 +72,7 @@ My plain IVFPQ baseline is FAISS IVFPQ plus exact re-ranking of k′ = 10 × k_f
 ## Deviations
 
 1. **HNSW baseline.** My plain HNSW baseline is TRIM's own code (trimlib) with exact distances (`dco:"exact"`, `scripts/run_gist_hnsw_exact.sh`) on the same graph file. The paper does not say which HNSW library it used (p. 17). My baseline's speed may differ from the paper's baseline, so the +182% speedup above is **not confirmed** (unverified). Its QPS is also not monotonic: 114.1 at ef 800 but 127.8 at ef 1000 (`results/QPSDCRecall_GIST_HNSW_exact_KNN_k10.csv`).
-2. **Gamma.** All my TRIM runs use the fixed gamma from the upstream README: 0.67 for tHNSW and 0.62 for tIVFPQ (the `gamma` column in the result CSVs; `logs/*.cmd.txt`). The paper uses p = 1 with gamma derived automatically (p. 11, p. 16). Whether the automatic method would give 0.67 and 0.62 on GIST is **unverified**.
+2. **Gamma.** My main runs use automatic γ at p = 1 (0.6045 / 0.5564), derived with upstream's own `compute_gamma_for_others` on a seeded sample, median of 5 seeds (README Step 7b). The paper uses p = 1 with γ derived automatically (p. 11, p. 16) but prints no GIST value, so whether its GIST γ matches mine is **unverified**. My second set uses the README's fixed γ (0.67 / 0.62).
 3. **Plain IVFPQ k′.** I chose the k_factor values myself (see above); the paper's value is not stated.
 4. **Hardware.** My CPU is an Intel Core Ultra 7 155H, 16 threads, 23 GiB RAM, on WSL2 (`logs/gist_thnsw_20261128-232644.env.txt`: `cpu`, `nproc`, `mem`, `host`). It has no AVX-512: the bindings fail to build without `fixes.patch` (the patch header records the error). The env files do not list CPU flags, and ENVIRONMENT.md marks AVX-512 as UNKNOWN, so "no AVX-512" rests on that build error only. The paper used a Xeon Gold 6342 with 512 GB (p. 17). I only compare relative speedups, not absolute QPS.
 5. **Timing.** `bench.py` times each query from Python, so QPS includes Python call overhead. Whether the paper's harness does the same is unverified.

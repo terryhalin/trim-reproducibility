@@ -4,7 +4,7 @@ This package repeats results from the TRIM code and builds on it. The code was w
 
 **Yitong Song, Pengcheng Zhang, Chao Gao, Bin Yao, Kai Wang, Zongyuan Wu, Lin Qu.**
 *TRIM: Accelerating High-Dimensional Vector Similarity Search with Enhanced Triangle-Inequality-Based Pruning.*
-Proceedings of the ACM on Management of Data 3(6), 2025 (SIGMOD 2026).
+Proceedings of the ACM on Management of Data 3(6) (SIGMOD), Article 373, December 2025.
 DOI: [10.1145/3769838](https://doi.org/10.1145/3769838)
 
 - Upstream code: https://github.com/petrizhang/TRIM, commit 481811b7d0315b45d24fcfdeb05543f454f3b6da

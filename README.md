@@ -1,11 +1,11 @@
 # TRIM reproduction package (CMKL 41-634)
 
-> **Status: the GIST runs are done.** Day 1 (setup and smoke test), the GIST tHNSW and tIVFPQ runs, the plain HNSW and plain IVFPQ baselines, and one repeat of each TRIM run are complete. Results are in `results/`, run logs in `logs/`, and the comparison with the paper in [COMPARISON.md](COMPARISON.md).
+> **Status: all GIST runs are done.** Done: setup and smoke test; tHNSW and tIVFPQ with the README's fixed γ (one repeat each); the plain HNSW and plain IVFPQ baselines; automatic γ at p = 1 (Step 7b), which is the main setting in my report, with one repeat each. Results are in `results/`, run logs in `logs/`, and the comparison with the paper in [COMPARISON.md](COMPARISON.md).
 > Anything marked **unverified** is not supported by a file in this package.
 
 ## What this reproduces
 
-This package tries to repeat the key results of **TRIM: Accelerating High-Dimensional Vector Similarity Search with Enhanced Triangle-Inequality-Based Pruning** (Song et al., SIGMOD 2026 / PACMMOD 3(6), [doi:10.1145/3769838](https://doi.org/10.1145/3769838)). It uses the authors' own code from https://github.com/petrizhang/TRIM.
+This package tries to repeat the key results of **TRIM: Accelerating High-Dimensional Vector Similarity Search with Enhanced Triangle-Inequality-Based Pruning** (Song et al., Proc. ACM Manag. Data 3(6), Article 373, December 2025, [doi:10.1145/3769838](https://doi.org/10.1145/3769838)). It uses the authors' own code from https://github.com/petrizhang/TRIM.
 
 TRIM speeds up nearest-neighbour search: finding the stored vectors closest to a query vector. It uses a cheap lower bound on the distance (from the triangle inequality) to skip, or "prune", candidates that are too far away, so it computes fewer exact distances. The paper adds TRIM to existing search indexes. These are the variants:
 
@@ -149,8 +149,8 @@ Recall (the share of true nearest neighbours found) is about 1.0 at every `ef`, 
 
 This step downloads the real benchmark dataset and checks that the file is complete.
 
-Download `gist-960.hdf5` from https://huggingface.co/datasets/songyitong/TRIM_Datasets
-(the exact file link on Hugging Face is **unverified**: I have not checked it). Then:
+Download `gist-960.hdf5` from https://huggingface.co/datasets/songyitong/TRIM_Datasets. The direct file link is
+https://huggingface.co/datasets/songyitong/TRIM_Datasets/resolve/main/gist-960.hdf5. I checked it on 2026-12-01 with a HEAD request (no download): it redirects to the Hugging Face CDN and reports a size of 3,933,056,096 bytes, the same size the scripts check. Then:
 
 ```bash
 mkdir -p data
@@ -193,11 +193,34 @@ The first run builds the indexes in `tmp/index/`. Later runs reuse them, so the 
 
 **Peak memory** (maximum resident set size from `/usr/bin/time -v`): 8,837,016 kB (8.43 GiB) for the first tHNSW run (`logs/gist_thnsw_20261128-232644.time.txt`) and 8,702,460 kB (8.30 GiB) for the first tIVFPQ run (`logs/gist_tivfpq_20261130-221443.time.txt`). Every other run in `logs/` stayed below these values.
 
+## Step 7b — Automatic γ at p = 1 (main setting in my report)
+
+The paper's default is p = 1 with γ derived automatically (paper p. 11, p. 16). The upstream README instead gives fixed values (0.67 for tHNSW, 0.62 for tIVFPQ). This step derives γ at p = 1 on GIST and reruns both benchmarks with it. Run it after Step 7, because it reads the index files that Step 7 builds.
+
+**1. Derive γ** (about 10 s per seed; reads the dataset and the index files, builds nothing):
+
+```bash
+python3 scripts/gamma_p1.py thnsw     # 5 seeds; prints each final_gamma and the median
+python3 scripts/gamma_p1.py tivfpq
+```
+
+`scripts/gamma_p1.py` calls upstream `compute_gamma_for_others` from `TRIM/bench/gamma.py` unchanged, with p = 1. It uses upstream's GIST sample size: 1000 base vectors × the first 1000 test queries. My one change: the data sample is seeded, and I take the median over seeds 1–5. My medians were **0.6045** (tHNSW; seeds gave 0.5892, 0.6586, 0.6045, 0.5241, 0.6054) and **0.5564** (tIVFPQ; 0.5651, 0.5564, 0.4779, 0.5346, 0.5567). The seeds spread widely, so γ itself is uncertain.
+
+**2. Rerun the benchmarks with that γ** (one after the other):
+
+```bash
+GAMMA=0.6045 RUN_TAG=autogamma scripts/run_gist_thnsw.sh
+# when it has finished:
+GAMMA=0.5564 RUN_TAG=autogamma scripts/run_gist_tivfpq.sh
+```
+
+`GAMMA` only replaces the γ value in the upstream command; everything else is the same as Step 7. Outputs: `results/QPSDCRecall_GIST_tHNSW_KNN_k10_autogamma.csv`, `results/QPSDCRecall_GIST_tIVFPQ_KNN_k10_autogamma.csv` and `logs/gist_*_autogamma_*`. My repeats used `RUN_TAG=autogamma_rep2`. Runtime on my machine, reusing the indexes: 1:06.01 (tHNSW) and 2:26.57 (tIVFPQ) (`logs/gist_thnsw_autogamma_20261201-163010.time.txt`, `logs/gist_tivfpq_autogamma_20261201-163139.time.txt`).
+
 ## Step 8 — Compare with the paper
 
 This step puts your numbers next to the paper's numbers so you can see whether its claims hold.
 
-Fill in [COMPARISON.md](COMPARISON.md) using `results/*.csv` and the numbers reported in the paper. Every "my value" must point to a file in `results/` or `logs/`. Mark anything without a supporting file as unverified.
+[COMPARISON.md](COMPARISON.md) has my comparison, with automatic γ (Step 7b) first. To check your own run, fill it in using `results/*.csv` and the numbers reported in the paper. Every "my value" must point to a file in `results/` or `logs/`. Mark anything without a supporting file as unverified.
 
 ## Known issues
 

@@ -10,3 +10,8 @@ data/
 *.so
 build/
 __pycache__/
+/logs/*.pid
+/logs/gist_ivfpq_plain_20261130-224459.cmd.txt
+/logs/gist_ivfpq_plain_20261130-224459.env.txt
+/logs/gist_ivfpq_plain_20261130-224459.out.txt
+/logs/gist_ivfpq_plain_20261130-224459.time.txt

@@ -1,6 +1,6 @@
 # Environment
 
-This file lists the machine and software I used. I copied every value from my Day 1 log, `~/trim-logs/run.log` (2026-11-26), and from nothing else. The package has a sanitized copy of that log in `logs/trim-logs/run.log`. **UNKNOWN** means run.log does not record the value.
+This file lists the machine and software I used. I copied every value from my Day 1 log, `~/trim-logs/run.log` (2026-11-26), and from nothing else. That log is not part of this package; the run logs of each benchmark are in `logs/`. **UNKNOWN** means run.log does not record the value.
 
 ## Machine
 
