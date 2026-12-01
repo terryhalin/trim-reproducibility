@@ -49,12 +49,12 @@ My plain IVFPQ baseline is FAISS IVFPQ plus exact re-ranking of k′ = 10 × k_f
 | Range search (ARS) | p. 18–19 | not run | — | not tested |
 | Other baselines (HNSW_RaBitQ, HNSW_ADS, HNSW_PCA, HNSW_OPQ, Tribase, IVFRaBitQfs) | p. 16–18 | not run: not in the upstream bench | — | not tested |
 | Other seven datasets (GloVe, NYTimes, Tiny5M, SIFT10M, Cohere, OpenAI, SIFT100M) | Table 1, p. 16 | not run: only GIST is on my machine | — | not tested |
-| Disk-based experiments (tDiskANN) | p. 17 and later | not run | — | not tested |
+| Disk-based experiments (tDiskANN) | pp. 14–15 (§5) and 19–20 (§6.3) | not run | — | not tested |
 | Ablation, effect of p/gamma, effect of m (Fig. 14–16) | p. 21–22 | not run | — | not tested |
 
 ## Deviations
 
-1. **HNSW baseline.** My plain HNSW baseline is TRIM's own code (trimlib) with exact distances (`dco:"exact"`, `scripts/run_gist_hnsw_exact.sh`) on the same graph file, **not** the standalone hnswlib library's search that the paper uses (p. 16–17). Its speed may differ from hnswlib's own search, so the +182% speedup above is **not confirmed** (unverified). Its QPS is also not monotonic: 114.1 at ef 800 but 127.8 at ef 1000 (`results/QPSDCRecall_GIST_HNSW_exact_KNN_k10.csv`).
+1. **HNSW baseline.** My plain HNSW baseline is TRIM's own code (trimlib) with exact distances (`dco:"exact"`, `scripts/run_gist_hnsw_exact.sh`) on the same graph file. The paper does not say which HNSW library it used (p. 17). My baseline's speed may differ from the paper's baseline, so the +182% speedup above is **not confirmed** (unverified). Its QPS is also not monotonic: 114.1 at ef 800 but 127.8 at ef 1000 (`results/QPSDCRecall_GIST_HNSW_exact_KNN_k10.csv`).
 2. **Gamma.** All my TRIM runs use the fixed gamma from the upstream README: 0.67 for tHNSW and 0.62 for tIVFPQ (the `gamma` column in the result CSVs; `logs/*.cmd.txt`). The paper uses p = 1 with gamma derived automatically (p. 11, p. 16). Whether the automatic method would give 0.67 and 0.62 on GIST is **unverified**.
 3. **Plain IVFPQ k′.** I chose the k_factor values myself (see above); the paper's value is not stated.
 4. **Hardware.** My CPU is an Intel Core Ultra 7 155H, 16 threads, 23 GiB RAM, on WSL2 (`logs/gist_thnsw_20261128-232644.env.txt`: `cpu`, `nproc`, `mem`, `host`). It has no AVX-512: the bindings fail to build without `fixes.patch` (the patch header records the error). The env files do not list CPU flags, and ENVIRONMENT.md marks AVX-512 as UNKNOWN, so "no AVX-512" rests on that build error only. The paper used a Xeon Gold 6342 with 512 GB (p. 17). I only compare relative speedups, not absolute QPS.
@@ -75,6 +75,6 @@ Recall is identical in every repeat; only QPS changes (computed by me from the C
 ## Why results differ
 
 None of these is confirmed; all are **unverified**:
-- tHNSW speedup larger than the paper's: my HNSW baseline is not standalone hnswlib (Deviation 1), and fixed gamma (Deviation 2).
+- tHNSW speedup larger than the paper's: my HNSW baseline is trimlib's exact-distance mode, and the paper does not say which HNSW library it used (p. 17) (Deviation 1), and fixed gamma (Deviation 2).
 - tIVFPQ slower than plain IVFPQ: tIVFPQ computes many more exact distances than plain IVFPQ with a large k′ (see the table); my k′ choice (Deviation 3); noisy plain IVFPQ timing; fixed gamma.
 - Absolute numbers: different CPU (no AVX-512, AVX2 code paths), WSL2 instead of native Linux, library versions (faiss-cpu 1.16.0 vs the bundled 1.11.0), and Python-loop timing in bench.py.
