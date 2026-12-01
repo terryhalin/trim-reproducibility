@@ -1,45 +1,80 @@
 # Paper vs my results
 
-> **Skeleton.** I fill this in on Day 3. Every "my value" must cite a file in `results/` or `logs/`. Every "paper value" must cite a table, figure or page of the paper (doi:10.1145/3769838). Anything without a source is marked **unverified**.
-> I took the settings below from the upstream README commands as a starting list. I will check them against the paper on Day 3.
+> Every "my value" cites a file in `results/` or `logs/`. Every "paper value" cites a table, figure or page of the paper (doi:10.1145/3769838; page = PDF page = article page 373:N). Anything without a source is marked **unverified**.
+> All my runs: GIST-960, k = 10, 1,000 queries, single-thread queries, on different hardware from the paper (see "Deviations").
 
 How to read the tables:
 - **recall@10** is the share of the true 10 nearest neighbours that the search finds.
 - **QPS** is queries per second.
-- **Speedup** compares TRIM with the same index without TRIM.
+- **Speedup** compares TRIM with the same index without TRIM, at the same recall.
 - **Pruning ratio** is the share of candidates TRIM skips without computing an exact distance.
 - **gamma** sets how tight TRIM's distance bound is.
+
+**How I compare at equal recall:** for each target recall, I take the highest QPS among the rows whose recall is at least the target. I do not interpolate. These are single runs (plus one repeat of each TRIM run), so every speedup below is **unverified as a stable estimate**.
+
+**Paper curves:** the plotted points in Figures 7, 9, 14 and 16 are vector graphics. I could only extract their axis labels, not the values. Where the paper text gives no number, the paper value is "not extractable (unverified)".
 
 ## tHNSW — GIST-960, k=10 (`results/QPSDCRecall_GIST_tHNSW_KNN_k10.csv`)
 
 | setting | paper value | my value | difference | claim holds |
 |---|---|---|---|---|
-| QPS at recall@10 ≈ PLACEHOLDER | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER |
-| Speedup over plain HNSW (hnswlib) at the same recall | PLACEHOLDER | PLACEHOLDER (needs a baseline run) | PLACEHOLDER | PLACEHOLDER |
-| Pruning ratio (gamma=0.67) | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER |
-| Distance computations per query | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER |
-| Index build time | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER |
+| QPS at recall@10 ≥ 0.99 | not extractable from Fig. 7 (p. 17) (unverified) | 360.2 (ef 800, recall 0.9908); repeat 370.7 (`results/QPSDCRecall_GIST_tHNSW_KNN_k10_rep2.csv`) | not comparable: different CPU (p. 17) | — |
+| Speedup over plain HNSW at recall ≥ 0.99 | +91% (p. 17, §6.2.1) | +182% (repeat +190%): tHNSW 360.2 vs my HNSW baseline 127.8 (ef 1000, recall 0.9908, `results/QPSDCRecall_GIST_HNSW_exact_KNN_k10.csv`). **Unverified, not a confirmed number**: my baseline is not the paper's baseline (see "Deviations" 1) | mine is about 2× the paper's | tHNSW is faster in my runs too; the size of the speedup is **unverified** |
+| Speedup over plain HNSW at recall ≥ 0.97 / ≥ 0.95 | not given | +124% (tHNSW ef 300, 680.5 vs HNSW ef 400, 304.0); +194% (tHNSW ef 70, 1159.6 vs HNSW ef 300, 393.8). Same files, same caveat (unverified) | — | — |
+| Pruning ratio (gamma = 0.67) | GIST value not extractable; "up to 99.3%" across all datasets, not GIST-specific (p. 17) | 0.877 (ef 10) to 0.937 (ef 400); 0.934 at ef 800 | not comparable | — |
+| Distance computations per query | not extractable from Fig. 9 (p. 18); text: on GIST, HNSW_RaBitQ needs fewer DCs than tHNSW (p. 18) | at ef 800: 1033.6 exact (`actual_distance_computation`) out of 16649.8 candidates (`total_distance_computation`). HNSW baseline at ef 1000: 1004.5 / 14839.7, but the counters' meaning in the exact run is **unverified** (pruning_ratio is nonzero although exact mode prunes nothing) | — | — |
+| Index build time | 233 s (Table 2, p. 19) | 559.98 s (graph + PQ, `logs/gist_thnsw_20261128-232644.out.txt` "Index built in 559.98…s"), 16 threads | +140%, but the paper's thread count is not stated and the CPU differs (unverified as a comparison) | not comparable |
+| Build-time overhead of tHNSW over HNSW | +18% (p. 19) | not measured: my HNSW baseline reused the same graph (`logs/gist_hnsw_exact_20261129-001745.out.txt` "Index built in 1.8e-05s"), so no separate build exists (unverified) | — | not tested |
 
 ## tIVFPQ — GIST-960, k=10 (`results/QPSDCRecall_GIST_tIVFPQ_KNN_k10.csv`)
 
-| setting | paper value | my value | difference | claim holds |
-|---|---|---|---|---|
-| QPS at recall@10 ≈ PLACEHOLDER | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER |
-| Speedup over plain FAISS IVFPQ at the same recall | PLACEHOLDER | PLACEHOLDER (needs a baseline run) | PLACEHOLDER | PLACEHOLDER |
-| Pruning ratio (gamma=0.62) | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER |
-| Distance computations per query | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER | PLACEHOLDER |
-
-## Out of scope
+My plain IVFPQ baseline is FAISS IVFPQ plus exact re-ranking of k′ = 10 × k_factor candidates, on the same index file (`scripts/run_gist_ivfpq_plain.sh`). With the upstream default k_factor 10, recall stops at 0.6848 (`results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10.csv`), so no comparison at 0.95 is possible there. The comparisons below use my k_factor sweep (10, 20, 50, 100, 200, 500) in `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_kfsweep.csv`. The paper does not state its k′ (p. 6, p. 17), so this choice is mine.
 
 | setting | paper value | my value | difference | claim holds |
 |---|---|---|---|---|
-| tIVFPQfs (any) | PLACEHOLDER | not run: needs AVX-512 (see README) | — | not tested |
+| QPS at recall@10 ≥ 0.95 | not extractable from Fig. 7 (p. 17) (unverified) | 182.4 (nprobe 150, recall 0.9573); repeat 175.6 (`results/QPSDCRecall_GIST_tIVFPQ_KNN_k10_rep2.csv`) | not comparable: different CPU (p. 17) | — |
+| Speedup over plain FAISS IVFPQ at recall ≥ 0.95 | +9% (p. 18, §6.2.2) | **−50%** (repeat −52%): tIVFPQ 182.4 vs plain IVFPQ 367.5 (k_factor 100, nprobe 200, recall 0.9561) | tIVFPQ is slower in my runs | **no** in my runs; the cause is **unverified** |
+| Speedup at recall ≥ 0.97 / ≥ 0.99 | not given | −49% (tIVFPQ nprobe 200, 156.2 vs IVFPQ k_factor 200 / nprobe 200, 308.4); −33% (tIVFPQ nprobe 500, 106.7 vs IVFPQ k_factor 500 / nprobe 400, 158.4) | — | — |
+| Pruning ratio (gamma = 0.62) | GIST value not extractable (unverified) | 0.711 (nprobe 40) to 0.956 (nprobe 600); 0.863 at nprobe 150 | — | — |
+| Distance computations per query | not extractable from Fig. 9 (p. 18) | at nprobe 150: 6494.6 exact out of 52565.0 candidates. Plain IVFPQ at k_factor 100 / nprobe 200: 1000 exact (k′) | tIVFPQ computes about 6.5× more exact distances than plain IVFPQ at a similar recall. This may explain part of the slowdown (**unverified**, not tested) | — |
+| Index build time | 98 s (Table 2, p. 19; row labelled "tIVFPQ (fs)", unclear whether plain or FastScan) | 399.80 s (`logs/gist_tivfpq_20261130-221443.out.txt` "Index built in 399.80…s") | not comparable (CPU, threads) | — |
+
+## Out of scope (not run)
+
+| setting | paper value | my value | difference | claim holds |
+|---|---|---|---|---|
+| tIVFPQfs vs IVFPQfs (FastScan) | +53% on GIST (p. 19, Fig. 10) | not run: the upstream code needs AVX-512, which my CPU lacks (see README) | — | not tested |
+| Automatic gamma (p = 1) | default setting (p. 11, p. 16) | not run: no option in the bench pipeline; I used fixed gamma (see "Deviations" 2) | — | not tested |
+| k = 100 | tHNSW +88%, tIVFPQ +147% on GIST (p. 17–18) | not run | — | not tested |
+| Range search (ARS) | p. 18–19 | not run | — | not tested |
+| Other baselines (HNSW_RaBitQ, HNSW_ADS, HNSW_PCA, HNSW_OPQ, Tribase, IVFRaBitQfs) | p. 16–18 | not run: not in the upstream bench | — | not tested |
+| Other seven datasets (GloVe, NYTimes, Tiny5M, SIFT10M, Cohere, OpenAI, SIFT100M) | Table 1, p. 16 | not run: only GIST is on my machine | — | not tested |
+| Disk-based experiments (tDiskANN) | p. 17 and later | not run | — | not tested |
+| Ablation, effect of p/gamma, effect of m (Fig. 14–16) | p. 21–22 | not run | — | not tested |
+
+## Deviations
+
+1. **HNSW baseline.** My plain HNSW baseline is TRIM's own code (trimlib) with exact distances (`dco:"exact"`, `scripts/run_gist_hnsw_exact.sh`) on the same graph file, **not** the standalone hnswlib library's search that the paper uses (p. 16–17). Its speed may differ from hnswlib's own search, so the +182% speedup above is **not confirmed** (unverified). Its QPS is also not monotonic: 114.1 at ef 800 but 127.8 at ef 1000 (`results/QPSDCRecall_GIST_HNSW_exact_KNN_k10.csv`).
+2. **Gamma.** All my TRIM runs use the fixed gamma from the upstream README: 0.67 for tHNSW and 0.62 for tIVFPQ (the `gamma` column in the result CSVs; `logs/*.cmd.txt`). The paper uses p = 1 with gamma derived automatically (p. 11, p. 16). Whether the automatic method would give 0.67 and 0.62 on GIST is **unverified**.
+3. **Plain IVFPQ k′.** I chose the k_factor values myself (see above); the paper's value is not stated.
+4. **Hardware.** My CPU is an Intel Core Ultra 7 155H, 16 threads, 23 GiB RAM, on WSL2 (`logs/gist_thnsw_20261128-232644.env.txt`: `cpu`, `nproc`, `mem`, `host`). It has no AVX-512: the bindings fail to build without `fixes.patch` (the patch header records the error). The env files do not list CPU flags, and ENVIRONMENT.md marks AVX-512 as UNKNOWN, so "no AVX-512" rests on that build error only. The paper used a Xeon Gold 6342 with 512 GB (p. 17). I only compare relative speedups, not absolute QPS.
+5. **Timing.** `bench.py` times each query from Python, so QPS includes Python call overhead. Whether the paper's harness does the same is unverified.
+
+## Timing noise
+
+Recall is identical in every repeat; only QPS changes (computed by me from the CSVs):
+- tHNSW repeat vs first run: −2.0% to +8.7% per row, mean absolute difference 2.6% (`results/QPSDCRecall_GIST_tHNSW_KNN_k10.csv` vs `…_rep2.csv`).
+- tIVFPQ repeat vs first run: −3.7% to +4.8%, mean 2.6% (`results/QPSDCRecall_GIST_tIVFPQ_KNN_k10.csv` vs `…_rep2.csv`).
+- Plain IVFPQ, k_factor 10 rows of the sweep vs the first run: −37.7% to +180.4%, mean 28.9% (`results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10.csv` vs `…_kfsweep.csv`). Plain IVFPQ QPS is very noisy, so the tIVFPQ comparison is less reliable than the tHNSW one.
 
 ## Sources
 
-- My values: PLACEHOLDER (file + row for each number)
-- Paper values: PLACEHOLDER (table / figure / page for each number)
+- My values: the file named in each row. Row = the `ef` or `nprobe` (and `k_factor`) value given next to the number.
+- Paper values: the page, table or figure named in each row.
 
 ## Why results differ
 
-PLACEHOLDER (Day 3). Possible reasons to check, none confirmed yet: different CPU (no AVX-512, AVX2 code paths), WSL2 instead of native Linux, library versions (faiss-cpu 1.16.0 vs bundled 1.11.0), Python-loop timing in bench.py.
+None of these is confirmed; all are **unverified**:
+- tHNSW speedup larger than the paper's: my HNSW baseline is not standalone hnswlib (Deviation 1), and fixed gamma (Deviation 2).
+- tIVFPQ slower than plain IVFPQ: tIVFPQ computes many more exact distances than plain IVFPQ with a large k′ (see the table); my k′ choice (Deviation 3); noisy plain IVFPQ timing; fixed gamma.
+- Absolute numbers: different CPU (no AVX-512, AVX2 code paths), WSL2 instead of native Linux, library versions (faiss-cpu 1.16.0 vs the bundled 1.11.0), and Python-loop timing in bench.py.

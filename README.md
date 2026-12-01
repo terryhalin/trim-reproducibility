@@ -1,7 +1,7 @@
 # TRIM reproduction package (CMKL 41-634)
 
-> **Status: in progress. Day 1 setup and smoke test are complete. The GIST benchmarks, baselines, and comparison are not yet run.**
-> Anything marked **[PLACEHOLDER]** is filled in after the Day 2 (GIST runs) and Day 3 (comparison) logs exist.
+> **Status: the GIST runs are done.** Day 1 (setup and smoke test), the GIST tHNSW and tIVFPQ runs, the plain HNSW and plain IVFPQ baselines, and one repeat of each TRIM run are complete. Results are in `results/`, run logs in `logs/`, and the comparison with the paper in [COMPARISON.md](COMPARISON.md).
+> Anything marked **unverified** is not supported by a file in this package.
 
 ## What this reproduces
 
@@ -26,7 +26,7 @@ Terms used above:
 - Ubuntu 24.04 (WSL2 or native Linux), x86-64 with AVX2
 - 16 cores recommended
 - 24 GB RAM recommended
-- About 15 GB free disk [estimate — confirm from Day 2 logs: PLACEHOLDER]
+- About 15 GB free disk (estimate, **unverified**: I did not measure total disk use). The dataset alone is 3,933,056,096 bytes (`GIST_BYTES` in `scripts/common.sh`). The GIST index files are not in this package, so their sizes are not recorded here (unverified here).
 - Internet access for the clone, pip and the dataset download
 
 The exact versions I used are in [ENVIRONMENT.md](ENVIRONMENT.md).
@@ -133,7 +133,7 @@ python -c "import trimlib; print(trimlib.__file__)"
 
 This step runs a quick test on small made-up data. It checks that the build and the benchmark pipeline work before you run the real dataset.
 
-Measured time: 5 s for my Day 1 run of the same tHNSW command (`logs/trim-logs/run.log`, 2026-11-26 18:24:30). `scripts/smoke_test.sh` also generates the dataset first, and I did not log its own run time.
+Measured time: 5 s for my Day 1 run of the same tHNSW command. The Day 1 run.log that recorded this is not in the package (removed in 304c2f8), unverified here. `scripts/smoke_test.sh` also generates the dataset first, and I did not log its own run time.
 
 ```bash
 scripts/smoke_test.sh
@@ -150,7 +150,7 @@ Recall (the share of true nearest neighbours found) is about 1.0 at every `ef`, 
 This step downloads the real benchmark dataset and checks that the file is complete.
 
 Download `gist-960.hdf5` from https://huggingface.co/datasets/songyitong/TRIM_Datasets
-[PLACEHOLDER: exact file link on Hugging Face — not yet verified]. Then:
+(the exact file link on Hugging Face is **unverified**: I have not checked it). Then:
 
 ```bash
 mkdir -p data
@@ -184,8 +184,14 @@ Each run writes these files:
 The commands are the upstream README commands. The only change is `-d`, the dataset path.
 The first run builds the indexes in `tmp/index/`. Later runs reuse them, so the build time is recorded only once (`*.build.seconds.txt`).
 
-**Expected runtime:** tHNSW [PLACEHOLDER from Day 2 logs]; tIVFPQ [PLACEHOLDER from Day 2 logs].
-**Peak memory:** [PLACEHOLDER from Day 2 logs].
+**Expected runtime** (wall clock, on my machine, see ENVIRONMENT.md):
+
+| Run | First run (builds the index) | Later run (reuses the index) |
+|---|---|---|
+| tHNSW | 10:02.94, of which index build 559.98 s (`logs/gist_thnsw_20261128-232644.time.txt`, `.out.txt` "Index built in 559.98…s") | 0:41.20 (`logs/gist_thnsw_rep2_20261130-225245.time.txt`) |
+| tIVFPQ | 8:23.61, of which index build 399.80 s (`logs/gist_tivfpq_20261130-221443.time.txt`, `.out.txt` "Index built in 399.80…s") | 1:40.04 (`logs/gist_tivfpq_rep2_20261130-225344.time.txt`) |
+
+**Peak memory** (maximum resident set size from `/usr/bin/time -v`): 8,837,016 kB (8.43 GiB) for the first tHNSW run (`logs/gist_thnsw_20261128-232644.time.txt`) and 8,702,460 kB (8.30 GiB) for the first tIVFPQ run (`logs/gist_tivfpq_20261130-221443.time.txt`). Every other run in `logs/` stayed below these values.
 
 ## Step 8 — Compare with the paper
 
@@ -200,7 +206,10 @@ Fill in [COMPARISON.md](COMPARISON.md) using `results/*.csv` and the numbers rep
 3. **`python setup.py install` is deprecated.** On CPUs without AVX-512 it fails with the same error as the build. Use `build_ext --inplace` + `PYTHONPATH` instead (Step 4).
 4. **No AVX-512:** the bindings need `fixes.patch` (Step 2). `CMakeLists.txt` also forces AVX-512 compiler flags, so the five example programs in `TRIM/build` may crash on such CPUs. The benchmarks do not use them.
 5. **`bench.py` adds rows to an existing results CSV instead of replacing it.** To keep two runs from mixing, the run scripts refuse to start if their CSV already exists. To run again, move the old CSV somewhere else first.
-6. **Baselines:** the README commands run only the TRIM variants. To check the paper's speedup claims, you also need runs of plain HNSW / IVFPQ without TRIM. [PLACEHOLDER: decide on Day 2/3]
+6. **Baselines:** the upstream README commands run only the TRIM variants. I added two baseline scripts:
+   - `scripts/run_gist_hnsw_exact.sh`: plain HNSW, run through trimlib with `dco:"exact"` on the same graph file. This is TRIM's exact-distance code path, **not** the standalone hnswlib library's own search, so it may not match the paper's HNSW baseline (unverified). Result: `results/QPSDCRecall_GIST_HNSW_exact_KNN_k10.csv`.
+   - `scripts/run_gist_ivfpq_plain.sh`: plain IVFPQ, `-m tIVFPQ` with `trim_opened:[false]` (FAISS IVFPQ search, then exact re-ranking of k′ = k × k_factor candidates), same index file. Results: `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10.csv` (k_factor 10) and `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_kfsweep.csv` (k_factor 10, 20, 50, 100, 200, 500). The paper does not state its k′, so the k_factor values are my choice.
+   Run them one at a time, like Step 7.
 
 ## License and credit
 
