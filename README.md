@@ -232,6 +232,7 @@ This step puts your numbers next to the paper's numbers so you can see whether i
 6. **Baselines:** the upstream README commands run only the TRIM variants. I added two baseline scripts:
    - `scripts/run_gist_hnsw_exact.sh`: plain HNSW, run through trimlib with `dco:"exact"` on the same graph file. This is TRIM's exact-distance code path, **not** the standalone hnswlib library's own search, so it may not match the paper's HNSW baseline (unverified). Result: `results/QPSDCRecall_GIST_HNSW_exact_KNN_k10.csv`.
    - `scripts/run_gist_ivfpq_plain.sh`: plain IVFPQ, `-m tIVFPQ` with `trim_opened:[false]` (FAISS IVFPQ search, then exact re-ranking of k′ = k × k_factor candidates), same index file. Results: `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10.csv` (k_factor 10) and `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_kfsweep.csv` (k_factor 10, 20, 50, 100, 200, 500). The paper does not state its k′, so the k_factor values are my choice.
+   For a paper-like plain IVFPQ baseline with k′ = 6000 and 8000, I ran the same script twice: `K_FACTORS=600.0,800.0 RUN_TAG=kp6000 scripts/run_gist_ivfpq_plain.sh`, then the same with `RUN_TAG=kp6000_rep2`. Results: `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_kp6000.csv` and `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_kp6000_rep2.csv` (see COMPARISON.md).
    Run them one at a time, like Step 7.
 
 ## License and credit

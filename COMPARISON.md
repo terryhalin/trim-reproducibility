@@ -56,6 +56,19 @@ My plain IVFPQ baseline is FAISS IVFPQ plus exact re-ranking of k′ = 10 × k_f
 | Distance computations per query | not extractable from Fig. 9 (p. 18) | at nprobe 150: 6494.6 exact out of 52565.0 candidates. Plain IVFPQ at k_factor 100 / nprobe 200: 1000 exact (k′) | tIVFPQ computes about 6.5× more exact distances than plain IVFPQ at a similar recall. This may explain part of the slowdown (**unverified**, not tested) | — |
 | Index build time | 98 s (Table 2, p. 19; row labelled "tIVFPQ (fs)", unclear whether plain or FastScan) | 399.80 s (`logs/gist_tivfpq_20261130-221443.out.txt` "Index built in 399.80…s") | not comparable (CPU, threads) | — |
 
+## Plain IVFPQ with k′ = 6000 (paper-like baseline)
+
+The paper's plain IVFPQ line in Fig. 9(a) looks flat at about 6,000 refined candidates. I read that by eye from the plot, so "about 6,000 candidates" is **unverified**. To match it, I ran plain IVFPQ with k′ = 6000 and 8000 (k_factor 600.0 and 800.0), twice: `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_kp6000.csv` and `…_kp6000_rep2.csv`. Same rule as above: the highest QPS among rows reaching the target. Both runs are given as a range.
+
+| target | plain IVFPQ, k′ = 6000 | tIVFPQ fixed γ / plain | tIVFPQ automatic γ / plain |
+|---|---|---|---|
+| recall ≥ 0.95 | 173.9–175.4 QPS (CSV line 6 / line 7) | 1.00–1.05×: about equal | 0.57–0.65×: slower |
+| recall ≥ 0.99 | 141.7–157.0 QPS (CSV line 10 / line 9) | 0.67–0.75×: still slower | 0.45–0.57×: slower |
+
+- k′ = 8000 adds no recall over k′ = 6000 here and is slower: 153.5–153.6 QPS at ≥ 0.95 and 127.4–127.9 QPS at ≥ 0.99 (CSV line 17 and line 20 in both files).
+- The two k′ = 6000 runs agree within 0.9% at ≥ 0.95, but differ by 10.3% at ≥ 0.99, because single rows dip in one run or the other. Recall is identical row by row.
+- So my cheaper earlier baseline explains part of the gap: with a paper-like k′, fixed-γ tIVFPQ is about equal at 95% recall (the paper reports +9%, p. 18). It is still slower at 99% recall, and automatic-γ tIVFPQ is slower at both. Why it is slower at 99% is **unverified**.
+
 ## Out of scope (not run)
 
 | setting | paper value | my value | difference | claim holds |
