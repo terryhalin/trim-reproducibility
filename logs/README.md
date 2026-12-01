@@ -73,3 +73,4 @@ To sanitize the logs, I replaced personal details with neutral names:
 
 I also left out large binary files: the synthetic dataset, the index files, and
 the patched source tree with its build output. `SANITIZE_REPORT.md` has the details.
+Run 3b (results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_run3b.csv and logs/gist_ivfpq_plain_run3b_*) is an unplanned repeat of run 3 (plain IVFPQ, k_factor 10.0), started by mistake, and is kept to show run-to-run spread.
