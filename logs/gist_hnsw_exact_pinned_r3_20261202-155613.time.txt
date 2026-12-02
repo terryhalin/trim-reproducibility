@@ -1,0 +1,23 @@
+	Command being timed: "python3 $HOME/trim/bench/bench.py -qt ann -k 10 -nq 1000 -d /mnt/c/trim-reproducibility/data/gist-960.hdf5 -m trim -b hnswlib_index_path:"./tmp/index/gist_hnswlib16x500.bin";M:16;efConstruction:500;dco:"exact" -s enable_batch_dco:[false];gamma:[0.0];ef:[10,30,50,70,90,150,300,400,600,800,1000] -si ./tmp/index/gist_hnsw16x500_exact.empty -sr ./results/QPSDCRecall_GIST_HNSW_exact_KNN_k10_pinned_r3.csv"
+	User time (seconds): 30.35
+	System time (seconds): 5.08
+	Percent of CPU this job got: 59%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:59.36
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 7874120
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1024615
+	Voluntary context switches: 58853
+	Involuntary context switches: 108
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 24
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

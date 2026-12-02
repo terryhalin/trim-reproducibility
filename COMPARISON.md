@@ -69,6 +69,25 @@ The paper's plain IVFPQ line in Fig. 9(a) looks flat at about 6,000 refined cand
 - The two k′ = 6000 runs agree within 0.9% at ≥ 0.95, but differ by 10.3% at ≥ 0.99, because single rows dip in one run or the other. Recall is identical row by row.
 - So my cheaper earlier baseline explains part of the gap: with a paper-like k′, fixed-γ tIVFPQ is about equal at 95% recall (the paper reports +9%, p. 18). It is still slower at 99% recall, and automatic-γ tIVFPQ is slower at both. Why it is slower at 99% is **unverified**.
 
+## Pinned repeat runs
+
+To test whether timing noise changes my conclusions, I repeated five configurations 3 times each, pinned with `taskset -c 2` (same indexes and settings; `_pinned_r1`, `_pinned_r2`, `_pinned_r3` files in `results/` and `logs/`). WSL2 does not show core types, so whether CPU 2 is a P-core is **unverified**. Recall is identical to the unpinned runs in every row. Same rule as above. Each ratio is the range over all pinned pairings.
+
+| target | tIVFPQ fixed γ / plain IVFPQ k′ = 6000 | tIVFPQ automatic γ / plain IVFPQ k′ = 6000 | tHNSW (automatic γ) / plain HNSW |
+|---|---|---|---|
+| recall ≥ 0.95 | 0.88–1.01×: about equal or slightly slower | 0.53–0.62×: slower | 0.98–1.12×: about equal to slightly faster |
+| recall ≥ 0.99 | 0.59–0.68×: slower | 0.44–0.48×: slower | 2.55–3.03×: faster |
+
+Sources (CSV line, line 1 = header; r1/r2/r3):
+- tIVFPQ fixed γ: `results/QPSDCRecall_GIST_tIVFPQ_KNN_k10_pinned_r{1,2,3}.csv`. 165.3–183.3 QPS at ≥ 0.95 (line 6 in all three). 93.3–102.5 QPS at ≥ 0.99 (lines 11 / 12 / 11).
+- tIVFPQ automatic γ: `results/QPSDCRecall_GIST_tIVFPQ_KNN_k10_autogamma_pinned_r{1,2,3}.csv`. 99.2–113.0 QPS at ≥ 0.95 (lines 6 / 6 / 7). 69.2–72.3 QPS at ≥ 0.99 (line 10 in all three).
+- Plain IVFPQ k′ = 6000: `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_kp6000_pinned_r{1,2,3}.csv`. 181.6–187.0 QPS at ≥ 0.95 (line 6). 150.4–157.6 QPS at ≥ 0.99 (line 9).
+- tHNSW automatic γ: `results/QPSDCRecall_GIST_tHNSW_KNN_k10_autogamma_pinned_r{1,2,3}.csv`. 413.8–443.6 QPS at ≥ 0.95 (lines 3 / 2 / 3). 393.5–431.4 QPS at ≥ 0.99 (lines 4 / 6 / 4).
+- Plain HNSW: `results/QPSDCRecall_GIST_HNSW_exact_KNN_k10_pinned_r{1,2,3}.csv`. 395.2–423.4 QPS at ≥ 0.95 (line 8). 142.2–154.4 QPS at ≥ 0.99 (line 12).
+
+- Pinning did not reduce the noise. The median per-row QPS spread across runs went up for every method I can compare, for example fixed-γ tIVFPQ from 2.6% (2 unpinned runs) to 39.7% (3 pinned runs). Single rows still drop to about half speed. The cause is **unverified**.
+- At ≥ 0.99, the conclusions hold: tIVFPQ is slower than the k′ = 6000 baseline, and tHNSW is clearly faster than plain HNSW. At ≥ 0.95, both earlier claims (fixed-γ tIVFPQ about equal; tHNSW faster) fall within the noise and are no longer clear results.
+
 ## Out of scope (not run)
 
 | setting | paper value | my value | difference | claim holds |

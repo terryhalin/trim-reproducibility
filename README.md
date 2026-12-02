@@ -234,6 +234,7 @@ This step puts your numbers next to the paper's numbers so you can see whether i
    - `scripts/run_gist_ivfpq_plain.sh`: plain IVFPQ, `-m tIVFPQ` with `trim_opened:[false]` (FAISS IVFPQ search, then exact re-ranking of k′ = k × k_factor candidates), same index file. Results: `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10.csv` (k_factor 10) and `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_kfsweep.csv` (k_factor 10, 20, 50, 100, 200, 500). The paper does not state its k′, so the k_factor values are my choice.
    For a paper-like plain IVFPQ baseline with k′ = 6000 and 8000, I ran the same script twice: `K_FACTORS=600.0,800.0 RUN_TAG=kp6000 scripts/run_gist_ivfpq_plain.sh`, then the same with `RUN_TAG=kp6000_rep2`. Results: `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_kp6000.csv` and `results/QPSDCRecall_GIST_IVFPQ_plain_KNN_k10_kp6000_rep2.csv` (see COMPARISON.md).
    Run them one at a time, like Step 7.
+   To pin a run to one CPU, put `taskset -c <core>` before the benchmark command, as in my pinned runs: `taskset -c 2 python3 $HOME/trim/bench/bench.py …` (full commands in `logs/gist_*_pinned_r1_*.cmd.txt`; see COMPARISON.md, "Pinned repeat runs").
 
 ## License and credit
 
