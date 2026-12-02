@@ -2,7 +2,7 @@
 
 ## 1. What this is
 
-I tried to repeat the key results of **TRIM: Accelerating High-Dimensional Vector Similarity Search with Enhanced Triangle-Inequality-Based Pruning** (Song et al., Proc. ACM Manag. Data 3(6), Article 373, December 2025, [doi:10.1145/3769838](https://doi.org/10.1145/3769838)). I used the authors' own code from https://github.com/petrizhang/TRIM and ran tHNSW and tIVFPQ on the GIST dataset, plus plain baselines without TRIM.
+This package repeats the key results of **TRIM: Accelerating High-Dimensional Vector Similarity Search with Enhanced Triangle-Inequality-Based Pruning** (Song et al., Proc. ACM Manag. Data 3(6), Article 373, December 2025, [doi:10.1145/3769838](https://doi.org/10.1145/3769838)). It uses the authors' own code from https://github.com/petrizhang/TRIM to run tHNSW and tIVFPQ on the GIST dataset, plus plain baselines without TRIM.
 
 **Main result:** in my runs, tHNSW was faster than my plain HNSW baseline at recall ≥ 0.99, as the paper claims. The paper's claim that tIVFPQ is faster than plain IVFPQ did not hold: it was slower, or about equal against the k′ = 6000 baseline. The details are in [COMPARISON.md](COMPARISON.md).
 
